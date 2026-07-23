@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Location Intelligence Admin Portal</title>
+    <!-- Google Fonts & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-compass-drafting logo-icon"></i>
+                <div class="logo-text">
+                    <h2>Antigravity</h2>
+                    <span>Indoor SaaS Platform</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard Home</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="map-editor">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span>Floor Map Editor</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="beacons">
+                    <i class="fa-solid fa-tower-broadcast"></i>
+                    <span>Beacons & QR Codes</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="settings">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Portal Settings</span>
+                </a>
+            </nav>
+            <div class="tenant-badge">
+                <i class="fa-solid fa-university"></i>
+                <div>
+                    <h4 id="tenant-name">Tech University</h4>
+                    <span>Active Tenant</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <header class="content-header">
+                <div class="header-left">
+                    <h1 id="tab-title">Dashboard Overview</h1>
+                    <p id="tab-subtitle">Real-time occupancy flow metrics & platform telemetry.</p>
+                </div>
+                <div class="header-right">
+                    <div class="building-selector">
+                        <label for="building-select"><i class="fa-solid fa-building"></i></label>
+                        <select id="building-select">
+                            <!-- Buildings load here dynamically -->
+                        </select>
+                    </div>
+                </div>
+            </header>
+
+            <!-- TAB 1: DASHBOARD HOME -->
+            <section id="tab-dashboard" class="tab-pane active">
+                <!-- Summary Metrics Deck -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Total Navigations</h3>
+                            <i class="fa-solid fa-route icon-cyan"></i>
+                        </div>
+                        <p class="metric-value" id="metric-sessions">0</p>
+                        <span class="metric-trend"><i class="fa-solid fa-arrow-up"></i> +12% this week</span>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Average Rating</h3>
+                            <i class="fa-solid fa-star icon-gold"></i>
+                        </div>
+                        <p class="metric-value" id="metric-rating">0.0</p>
+                        <span class="metric-trend"><i class="fa-solid fa-circle-check"></i> High user confidence</span>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <h3>Success Rate</h3>
+                            <i class="fa-solid fa-circle-check icon-green"></i>
+                        </div>
+                        <p class="metric-value" id="metric-success">100%</p>
+                        <span class="metric-trend"><i class="fa-solid fa-bolt"></i> Speed ETA compliance</span>
+                    </div>
+                </div>
+
+                <!-- Graphs and Analytics Layout -->
+                <div class="analytics-row">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Peak Operating Hours</h3>
+                            <span>Hourly traffic distributions</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="peakHoursChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: FLOOR MAP VISUAL EDITOR -->
+            <section id="tab-map-editor" class="tab-pane">
+                <div class="editor-layout">
+                    <!-- Visual Map Viewport -->
+                    <div class="canvas-panel">
+                        <div class="canvas-toolbar">
+                            <div class="floor-selector">
+                                <label>Active Floor:</label>
+                                <div class="floor-chips" id="editor-floor-chips">
+                                    <!-- Floors load here dynamically -->
+                                </div>
+                            </div>
+                            <div class="mode-tools">
+                                <button class="tool-btn active" data-type="room"><i class="fa-solid fa-door-open"></i> Room</button>
+                                <button class="tool-btn" data-type="corridor"><i class="fa-solid fa-road"></i> Corridor</button>
+                                <button class="tool-btn" data-type="elevator"><i class="fa-solid fa-elevator"></i> Lift</button>
+                                <button class="tool-btn" data-type="stairs"><i class="fa-solid fa-stairs"></i> Stairs</button>
+                            </div>
+                        </div>
+                        <div class="canvas-container">
+                            <canvas id="mapCanvas"></canvas>
+                            <span class="canvas-hint"><i class="fa-solid fa-circle-info"></i> Click anywhere on the map to place a node</span>
+                        </div>
+                    </div>
+
+                    <!-- Config/Placement Sidebar Panel -->
+                    <div class="control-panel">
+                        <div class="panel-section">
+                            <h3>Add Map Entity</h3>
+                            <p class="section-desc">Click coordinates on the left canvas and name the node properties.</p>
+                            <form id="node-form">
+                                <div class="input-group">
+                                    <label for="node-id">Unique Identifier</label>
+                                    <input type="text" id="node-id" placeholder="e.g. B1_F0_R101" readonly required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="node-name">Entity Public Name</label>
+                                    <input type="text" id="node-name" placeholder="e.g. Physics Lab A" required>
+                                </div>
+                                <div class="input-group-row">
+                                    <div class="input-group">
+                                        <label for="coord-x">Grid X (m)</label>
+                                        <input type="number" id="coord-x" readonly>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="coord-y">Grid Y (m)</label>
+                                        <input type="number" id="coord-y" readonly>
+                                    </div>
+                                </div>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="accessible-check" checked>
+                                    <label for="accessible-check">Wheelchair Accessible Node</label>
+                                </div>
+                                <button type="submit" class="submit-btn" id="save-node-btn" disabled>Save Node to Map</button>
+                            </form>
+                        </div>
+                        
+                        <div class="panel-section upload-section">
+                            <h3>Upload New Floorplan</h3>
+                            <p class="section-desc">Add a raster or SVG schema image to the map engine.</p>
+                            <form id="upload-form" enctype="multipart/form-data">
+                                <div class="input-group">
+                                    <label for="floor-num">Floor Index</label>
+                                    <input type="number" id="floor-num" placeholder="e.g. 2 for 2nd floor" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="floor-name">Floor Title</label>
+                                    <input type="text" id="floor-name" placeholder="e.g. Second Floor" required>
+                                </div>
+                                <div class="input-group">
+                                    <label class="file-label" for="map-file">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i> Select SVG or PNG file
+                                    </label>
+                                    <input type="file" id="map-file" accept="image/*" required>
+                                </div>
+                                <button type="submit" class="submit-btn outline">Upload and Parse Map</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: BEACONS & QR CONFIG -->
+            <section id="tab-beacons" class="tab-pane">
+                <div class="beacons-layout">
+                    <!-- Left: Beacons list -->
+                    <div class="beacon-section">
+                        <h2>Bluetooth Beacons Setup</h2>
+                        <p class="section-desc">Active BLE positioning hardware deployed in building grid.</p>
+                        <table class="data-table" id="beacons-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Floor</th>
+                                    <th>Coordinates</th>
+                                    <th>Major/Minor</th>
+                                    <th>Tx Power</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Beacons load here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Right: QR Codes list -->
+                    <div class="beacon-section">
+                        <h2>QR Positioning References</h2>
+                        <p class="section-desc">Physical QR markers for absolute coordinate reset check-ins.</p>
+                        <table class="data-table" id="qrs-table">
+                            <thead>
+                                <tr>
+                                    <th>Token Key</th>
+                                    <th>Location Name</th>
+                                    <th>Floor</th>
+                                    <th>Coordinates (X,Y)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- QR Codes load here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: SETTINGS -->
+            <section id="tab-settings" class="tab-pane">
+                <div class="settings-card">
+                    <h2>SaaS Platform Settings</h2>
+                    <p class="section-desc">Client keys, tenant config, and analytics refresh models.</p>
+                    <hr>
+                    <div class="setting-row">
+                        <div>
+                            <h4>Dynamic Route Optimization</h4>
+                            <span class="setting-desc">Re-calculate routing weights based on live temporal traffic.</span>
+                        </div>
+                        <input type="checkbox" checked class="ios-switch">
+                    </div>
+                    <div class="setting-row">
+                        <div>
+                            <h4>SaaS Multi-tenant Isolation</h4>
+                            <span class="setting-desc">Enforce strict logical domain isolation matching domain name.</span>
+                        </div>
+                        <input type="checkbox" checked disabled class="ios-switch">
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Core App JS logic -->
+    <script src="app.js"></script>
+</body>
+</html>
